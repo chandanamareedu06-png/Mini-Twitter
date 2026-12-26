@@ -22,6 +22,7 @@
 const express = require("express");
 const router = express.Router();
 
+
 const {
     createTweet,
     getAllTweets,
@@ -30,10 +31,19 @@ const {
     deleteTweet
 } = require("../controllers/tweetController");
 
+const {
+    likeTweet,
+    unlikeTweet,
+    getLikesCount,
+    checkLikeStatus
+} = require("../controllers/likeController");
 router.post("/", createTweet);
 router.get("/", getAllTweets);
 router.get("/:id", getTweetById);
 router.put("/:id", updateTweet);
 router.delete("/:id", deleteTweet);
-
+router.post("/:id/like", likeTweet);
+router.delete("/:id/like", unlikeTweet);
+router.get("/:id/likes", getLikesCount);
+router.get("/:id/like-status", checkLikeStatus);
 module.exports = router;
