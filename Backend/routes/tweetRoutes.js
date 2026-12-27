@@ -21,7 +21,7 @@
 
 const express = require("express");
 const router = express.Router();
-
+const authenticateToken = require("../middleware/authMiddleware");
 
 const {
     createTweet,
@@ -35,15 +35,34 @@ const {
     likeTweet,
     unlikeTweet,
     getLikesCount,
-    checkLikeStatus
+    checkLikeStatus,
+    getUsersWhoLiked
 } = require("../controllers/likeController");
-router.post("/", createTweet);
+const {
+    addComment,
+    getComments
+} = require("../controllers/commentController");
+router.post("/", authenticateToken, createTweet);
+
+router.put("/:id", authenticateToken, updateTweet);
+
+router.delete("/:id", authenticateToken, deleteTweet);
+//router.post("/", createTweet);
 router.get("/", getAllTweets);
 router.get("/:id", getTweetById);
-router.put("/:id", updateTweet);
-router.delete("/:id", deleteTweet);
-router.post("/:id/like", likeTweet);
-router.delete("/:id/like", unlikeTweet);
+//router.put("/:id", updateTweet);
+//router.delete("/:id", deleteTweet);
+router.post("/:id/like", authenticateToken, likeTweet);
+
+router.delete("/:id/like", authenticateToken, unlikeTweet);
+
 router.get("/:id/likes", getLikesCount);
-router.get("/:id/like-status", checkLikeStatus);
+
+router.get("/:id/like-status", authenticateToken, checkLikeStatus);
+// Add comment (JWT protected)
+router.post("/:id/comments", authenticateToken, addComment);
+
+// Get comments (Public)
+router.get("/:id/comments", getComments);
+router.get("/:id/likes/users", getUsersWhoLiked);
 module.exports = router;

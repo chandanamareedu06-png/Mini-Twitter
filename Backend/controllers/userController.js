@@ -1,7 +1,7 @@
 
 const db = require("../config/db");
 const bcrypt = require("bcryptjs");
-
+const jwt = require("jsonwebtoken");
 // Register a new user
 const registerUser = async (req, res) => {
     try {
@@ -123,10 +123,20 @@ const getAllUsers = async (req, res) => {
 };
 
 
+
 const getUserById = async (req, res) => {
     try {
         const { id } = req.params;
 
+        // Validate user ID
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID"
+            });
+        }
+
+        // Get user details
         const [users] = await db.query(
             "SELECT id, username, email, created_at FROM users WHERE id = ?",
             [id]
@@ -139,17 +149,42 @@ const getUserById = async (req, res) => {
             });
         }
 
+        // Get user's tweets and their individual like counts
+        const [tweets] = await db.query(`
+            SELECT
+                t.id,
+                t.content,
+                t.created_at,
+                COUNT(l.id) AS likes_count
+            FROM tweets t
+            LEFT JOIN likes l ON t.id = l.tweet_id
+            WHERE t.user_id = ?
+            GROUP BY t.id, t.content, t.created_at
+            ORDER BY t.created_at DESC
+        `, [id]);
+
+        // Calculate total likes received across all tweets
+        const totalLikes = tweets.reduce(
+            (sum, tweet) => sum + Number(tweet.likes_count),
+            0
+        );
+
         return res.status(200).json({
             success: true,
-            data: users[0]
+            data: {
+                ...users[0],
+                total_tweets: tweets.length,
+                total_likes: totalLikes,
+                tweets: tweets
+            }
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Get user profile error:", error);
 
         return res.status(500).json({
             success: false,
-            message: "Failed to retrieve user"
+            message: "Failed to retrieve user profile"
         });
     }
 };
@@ -271,11 +306,80 @@ const deleteUser = async (req, res) => {
         });
     }
 };
+const loginUser = async (req, res) => {
+    try {
+        const { email, password } = req.body;
 
+        // Validate input
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and password are required"
+            });
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+
+        // Find user by email
+        const [users] = await db.query(
+            "SELECT * FROM users WHERE email = ?",
+            [cleanEmail]
+        );
+
+        if (users.length === 0) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            });
+        }
+
+        const user = users[0];
+
+        // Compare entered password with hashed password
+        const isPasswordValid = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!isPasswordValid) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            });
+        }
+
+        // Generate JWT token
+        const token = jwt.sign(
+            { id: user.id },
+            process.env.JWT_SECRET,
+            { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful",
+            token: token,
+            data: {
+                id: user.id,
+                username: user.username,
+                email: user.email
+            }
+        });
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
 module.exports = {
     registerUser,
     getAllUsers,
     getUserById,
     updateUser,
-    deleteUser
+    deleteUser,
+    loginUser
 };
