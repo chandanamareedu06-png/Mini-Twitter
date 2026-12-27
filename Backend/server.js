@@ -11,9 +11,11 @@ app.use(cors());
 app.use(express.json());
 const userRoutes = require("./routes/userRoutes");
 const tweetRoutes = require("./routes/tweetRoutes");
+const commentRoutes = require("./routes/commentRoutes");
 
 app.use("/api/tweets", tweetRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/comments", commentRoutes);
 // Test API
 app.get("/", (req, res) => {
     res.status(200).json({

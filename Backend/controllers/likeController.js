@@ -5,9 +5,8 @@ const db = require("../config/db");
 const likeTweet = async (req, res) => {
     try {
         const { id } = req.params;
-        const { user_id } = req.body;
+        const user_id = req.user.id;
 
-        // Validate tweet ID
         if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             return res.status(400).json({
                 success: false,
@@ -15,15 +14,6 @@ const likeTweet = async (req, res) => {
             });
         }
 
-        // Validate user ID
-        if (!Number.isInteger(Number(user_id)) || Number(user_id) <= 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Valid user_id is required"
-            });
-        }
-
-        // Check whether tweet exists
         const [tweets] = await db.query(
             "SELECT id FROM tweets WHERE id = ?",
             [id]
@@ -36,7 +26,6 @@ const likeTweet = async (req, res) => {
             });
         }
 
-        // Check whether user exists
         const [users] = await db.query(
             "SELECT id FROM users WHERE id = ?",
             [user_id]
@@ -49,7 +38,6 @@ const likeTweet = async (req, res) => {
             });
         }
 
-        // Check whether user already liked this tweet
         const [existingLike] = await db.query(
             "SELECT id FROM likes WHERE user_id = ? AND tweet_id = ?",
             [user_id, id]
@@ -62,7 +50,6 @@ const likeTweet = async (req, res) => {
             });
         }
 
-        // Insert like into database
         const [result] = await db.query(
             "INSERT INTO likes (user_id, tweet_id) VALUES (?, ?)",
             [user_id, id]
@@ -81,7 +68,6 @@ const likeTweet = async (req, res) => {
     } catch (error) {
         console.error("Like tweet error:", error);
 
-        // Handle duplicate likes (including concurrent requests)
         if (error.code === "ER_DUP_ENTRY") {
             return res.status(409).json({
                 success: false,
@@ -96,12 +82,13 @@ const likeTweet = async (req, res) => {
     }
 };
 
+
+// Unlike a tweet
 const unlikeTweet = async (req, res) => {
     try {
         const { id } = req.params;
-        const { user_id } = req.body;
+        const user_id = req.user.id;
 
-        // Validate tweet ID
         if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             return res.status(400).json({
                 success: false,
@@ -109,15 +96,6 @@ const unlikeTweet = async (req, res) => {
             });
         }
 
-        // Validate user ID
-        if (!Number.isInteger(Number(user_id)) || Number(user_id) <= 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Valid user_id is required"
-            });
-        }
-
-        // Check whether the tweet exists
         const [tweets] = await db.query(
             "SELECT id FROM tweets WHERE id = ?",
             [id]
@@ -130,20 +108,6 @@ const unlikeTweet = async (req, res) => {
             });
         }
 
-        // Check whether the user exists
-        const [users] = await db.query(
-            "SELECT id FROM users WHERE id = ?",
-            [user_id]
-        );
-
-        if (users.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found"
-            });
-        }
-
-        // Check whether the like exists
         const [existingLike] = await db.query(
             "SELECT id FROM likes WHERE user_id = ? AND tweet_id = ?",
             [user_id, id]
@@ -156,7 +120,6 @@ const unlikeTweet = async (req, res) => {
             });
         }
 
-        // Delete the like
         await db.query(
             "DELETE FROM likes WHERE user_id = ? AND tweet_id = ?",
             [user_id, id]
@@ -177,11 +140,12 @@ const unlikeTweet = async (req, res) => {
     }
 };
 
+
+// Get likes count (Public API)
 const getLikesCount = async (req, res) => {
     try {
         const { id } = req.params;
 
-        // Validate tweet ID
         if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             return res.status(400).json({
                 success: false,
@@ -189,7 +153,6 @@ const getLikesCount = async (req, res) => {
             });
         }
 
-        // Check whether tweet exists
         const [tweets] = await db.query(
             "SELECT id FROM tweets WHERE id = ?",
             [id]
@@ -202,7 +165,6 @@ const getLikesCount = async (req, res) => {
             });
         }
 
-        // Get likes count
         const [result] = await db.query(
             "SELECT COUNT(*) AS likes_count FROM likes WHERE tweet_id = ?",
             [id]
@@ -224,12 +186,11 @@ const getLikesCount = async (req, res) => {
     }
 };
 
-const checkLikeStatus = async (req, res) => {
+
+const getUsersWhoLiked = async (req, res) => {
     try {
         const { id } = req.params;
-        const { user_id } = req.query;
 
-        // Validate tweet ID
         if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             return res.status(400).json({
                 success: false,
@@ -237,15 +198,6 @@ const checkLikeStatus = async (req, res) => {
             });
         }
 
-        // Validate user ID
-        if (!Number.isInteger(Number(user_id)) || Number(user_id) <= 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Valid user_id is required"
-            });
-        }
-
-        // Check whether tweet exists
         const [tweets] = await db.query(
             "SELECT id FROM tweets WHERE id = ?",
             [id]
@@ -258,20 +210,57 @@ const checkLikeStatus = async (req, res) => {
             });
         }
 
-        // Check whether user exists
         const [users] = await db.query(
-            "SELECT id FROM users WHERE id = ?",
-            [user_id]
+            `SELECT u.id AS user_id, u.username
+             FROM likes l
+             JOIN users u ON l.user_id = u.id
+             WHERE l.tweet_id = ?
+             ORDER BY l.created_at DESC`,
+            [id]
         );
 
-        if (users.length === 0) {
-            return res.status(404).json({
+        return res.status(200).json({
+            success: true,
+            tweet_id: Number(id),
+            total_likes: users.length,
+            users
+        });
+
+    } catch (error) {
+        console.error("Get users who liked tweet error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve users who liked the tweet"
+        });
+    }
+};
+
+// Check like status
+const checkLikeStatus = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const user_id = req.user.id;
+
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+            return res.status(400).json({
                 success: false,
-                message: "User not found"
+                message: "Invalid tweet ID"
             });
         }
 
-        // Check whether like exists
+        const [tweets] = await db.query(
+            "SELECT id FROM tweets WHERE id = ?",
+            [id]
+        );
+
+        if (tweets.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Tweet not found"
+            });
+        }
+
         const [likes] = await db.query(
             "SELECT id FROM likes WHERE user_id = ? AND tweet_id = ?",
             [user_id, id]
@@ -294,4 +283,10 @@ const checkLikeStatus = async (req, res) => {
     }
 };
 
-module.exports = { likeTweet,unlikeTweet, getLikesCount,checkLikeStatus};
+module.exports = {
+    likeTweet,
+    unlikeTweet,
+    getLikesCount,
+    checkLikeStatus,
+    getUsersWhoLiked
+};

@@ -5,13 +5,14 @@ const db = require("../config/db");
 const createTweet = async (req, res) => {
     try {
         // 1. Get data from request body
-        const { content, user_id } = req.body;
+        const { content } = req.body;
+        const user_id = req.user.id;
 
         // 2. Validate input
-        if (!content || !content.trim() || !user_id) {
+        if (typeof content !== "string" || !content.trim()) {
             return res.status(400).json({
                 success: false,
-                message: "Content and user_id are required"
+                message: "Content is required"
             });
         }
 
@@ -151,10 +152,12 @@ const getTweetById = async (req, res) => {
     }
 };
 
+
 const updateTweet = async (req, res) => {
     try {
         const { id } = req.params;
-        const { content, user_id } = req.body;
+        const { content } = req.body;
+        const user_id = req.user.id;
 
         // Validate tweet ID
         if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
@@ -164,18 +167,11 @@ const updateTweet = async (req, res) => {
             });
         }
 
-        // Validate request body
-        if (typeof content !== "string" || !content.trim() || !user_id) {
+        // Validate content
+        if (typeof content !== "string" || !content.trim()) {
             return res.status(400).json({
                 success: false,
-                message: "Content and user_id are required"
-            });
-        }
-
-        if (!Number.isInteger(Number(user_id)) || Number(user_id) <= 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid user ID"
+                message: "Content is required"
             });
         }
 
@@ -201,7 +197,7 @@ const updateTweet = async (req, res) => {
             });
         }
 
-        // Check tweet ownership
+        // Check ownership
         if (tweets[0].user_id !== Number(user_id)) {
             return res.status(403).json({
                 success: false,
@@ -235,11 +231,12 @@ const updateTweet = async (req, res) => {
     }
 };
 
+
 const deleteTweet = async (req, res) => {
     try {
         const { id } = req.params;
-        const { user_id } = req.body;
-
+        //const { user_id } = req.body;
+        const user_id = req.user.id;
         // Validate tweet ID
         if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             return res.status(400).json({
@@ -298,10 +295,66 @@ const deleteTweet = async (req, res) => {
     }
 };
 
+const getTweetsByUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID"
+            });
+        }
+
+        // Check whether the user exists
+        const [users] = await db.query(
+            "SELECT id FROM users WHERE id = ?",
+            [id]
+        );
+
+        if (users.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        // Retrieve all tweets created by this user
+        const [tweets] = await db.query(
+            `SELECT t.id, t.content, t.user_id, t.created_at,
+                    t.updated_at,
+                    COUNT(l.id) AS likes_count
+             FROM tweets t
+             LEFT JOIN likes l ON t.id = l.tweet_id
+             WHERE t.user_id = ?
+             GROUP BY t.id, t.content, t.user_id,
+                      t.created_at, t.updated_at
+             ORDER BY t.created_at DESC`,
+            [id]
+        );
+
+        return res.status(200).json({
+            success: true,
+            user_id: Number(id),
+            total_tweets: tweets.length,
+            tweets
+        });
+
+    } catch (error) {
+        console.error("Get tweets by user error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve user tweets"
+        });
+    }
+};
+
 module.exports = {
     createTweet,
     getAllTweets,
     getTweetById,
     updateTweet,
-    deleteTweet
+    deleteTweet,
+    getTweetsByUser
 };
