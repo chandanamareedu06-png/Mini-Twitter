@@ -72,6 +72,7 @@ const createTweet = async (req, res) => {
     }
 };
 
+
 // Get all tweets
 const getAllTweets = async (req, res) => {
     try {
@@ -82,9 +83,18 @@ const getAllTweets = async (req, res) => {
                 t.user_id,
                 u.username,
                 t.created_at,
-                t.updated_at
+                t.updated_at,
+                COUNT(l.id) AS likes_count
             FROM tweets t
             JOIN users u ON t.user_id = u.id
+            LEFT JOIN likes l ON t.id = l.tweet_id
+            GROUP BY
+                t.id,
+                t.content,
+                t.user_id,
+                u.username,
+                t.created_at,
+                t.updated_at
             ORDER BY t.created_at DESC
         `);
 
@@ -103,7 +113,6 @@ const getAllTweets = async (req, res) => {
         });
     }
 };
-
 
 // Get a single tweet by ID
 const getTweetById = async (req, res) => {

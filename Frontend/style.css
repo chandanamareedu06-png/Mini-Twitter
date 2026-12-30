@@ -1,0 +1,289 @@
+
+/* ---------- General Reset ---------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f4f8;
+    color: #17202a;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 35px 15px;
+}
+
+/* ---------- Main Container ---------- */
+.container {
+    background: white;
+    width: 100%;
+    max-width: 750px;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+h1 {
+    color: #1d9bf0;
+    margin-bottom: 20px;
+    font-size: 30px;
+}
+
+h2 {
+    margin-bottom: 15px;
+    color: #17202a;
+}
+
+/* ---------- Forms ---------- */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd6dd;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    font-family: inherit;
+}
+
+input:focus,
+textarea:focus {
+    border-color: #1d9bf0;
+    box-shadow: 0 0 0 2px rgba(29, 155, 240, 0.12);
+}
+
+textarea {
+    height: 90px;
+    resize: vertical;
+}
+
+/* ---------- Buttons ---------- */
+button {
+    padding: 11px 18px;
+    background: #1d9bf0;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #1685cf;
+}
+
+a {
+    color: #1d9bf0;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+#message {
+    margin: 12px 0;
+}
+
+/* ---------- Home Header ---------- */
+.home-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e1e8ed;
+}
+
+.home-header h2 {
+    margin: 0;
+}
+
+.home-header div {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#logoutBtn {
+    width: auto;
+    padding: 9px 16px;
+    background: #536471;
+}
+
+/* ---------- Tweet Form ---------- */
+.tweet-form {
+    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+}
+
+.tweet-form button {
+    align-self: flex-end;
+    min-width: 110px;
+}
+
+/* ---------- Tweet Cards ---------- */
+.tweet-card {
+    background: white;
+    border: 1px solid #e1e8ed;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.tweet-card:hover {
+    border-color: #b8dff7;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.tweet-card h3 {
+    color: #1d9bf0;
+    margin-bottom: 12px;
+}
+
+.tweet-card p {
+    margin-bottom: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.tweet-card small {
+    display: block;
+    color: #657786;
+    margin-bottom: 12px;
+}
+
+/* ---------- Tweet Action Buttons ---------- */
+.delete-btn {
+    background: #e63946;
+    width: auto;
+    padding: 8px 15px;
+    margin: 8px 5px 8px 0;
+}
+
+.delete-btn:hover {
+    background: #c1121f;
+}
+
+.edit-btn {
+    background: #f0ad4e;
+    width: auto;
+    padding: 8px 15px;
+    margin: 8px 5px 8px 0;
+}
+
+.edit-btn:hover {
+    background: #d9942e;
+}
+
+.like-btn {
+    background: #e63946;
+    width: auto;
+    padding: 8px 16px;
+    margin: 8px 5px 8px 0;
+}
+
+.like-btn:hover {
+    background: #c1121f;
+}
+
+/* ---------- Comments ---------- */
+.comment-input {
+    margin-top: 12px;
+    height: 65px;
+}
+
+.comment-btn {
+    margin: 8px 0;
+    width: auto;
+}
+
+.comments-container {
+    margin-top: 15px;
+    padding: 12px;
+    background: #f5f8fa;
+    border-radius: 8px;
+}
+
+.comment {
+    padding: 10px;
+    border-bottom: 1px solid #e1e8ed;
+}
+
+.comment:last-child {
+    border-bottom: none;
+}
+
+.comment p {
+    margin: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Profile Page ---------- */
+#profileDetails {
+    background: #f5f8fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    text-align: left;
+}
+
+#profileDetails h2 {
+    color: #1d9bf0;
+}
+
+#profileDetails p {
+    margin: 12px 0;
+    color: #536471;
+}
+
+/* ---------- Responsive Design ---------- */
+@media (max-width: 600px) {
+    body {
+        padding: 15px 8px;
+    }
+
+    .container {
+        padding: 18px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .home-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .home-header div {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .tweet-card {
+        padding: 14px;
+    }
+}
