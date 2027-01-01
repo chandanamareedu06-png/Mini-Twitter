@@ -12,7 +12,7 @@ if (!token) {
 // Fetch all tweets from backend
 async function fetchTweets() {
     try {
-        const response = await fetch("http://localhost:5000/api/tweets");
+        const response = await fetch("/api/tweets");
 
         const data = await response.json();
 
@@ -144,7 +144,7 @@ postTweetBtn.addEventListener("click", async function () {
     }
 
     try {
-        const response = await fetch("http://localhost:5000/api/tweets", {
+        const response = await fetch("/api/tweets", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -187,7 +187,7 @@ async function deleteTweet(tweetId) {
     }
 
     try {
-        const response = await fetch(`http://localhost:5000/api/tweets/${tweetId}`, {
+        const response = await fetch(`/api/tweets/${tweetId}`, {
             method: "DELETE",
             headers: {
                 "Authorization": `Bearer ${token}`
@@ -229,7 +229,7 @@ async function editTweet(tweetId, oldContent) {
     }
 
     try {
-        const response = await fetch(`http://localhost:5000/api/tweets/${tweetId}`, {
+        const response = await fetch(`/api/tweets/${tweetId}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -263,7 +263,7 @@ async function toggleLike(tweetId) {
     try {
         // Check whether the logged-in user has already liked this tweet
         const statusResponse = await fetch(
-            `http://localhost:5000/api/tweets/${tweetId}/like-status`,
+            `/api/tweets/${tweetId}/like-status`,
             {
                 headers: {
                     "Authorization": `Bearer ${token}`
@@ -277,7 +277,7 @@ async function toggleLike(tweetId) {
         const method = statusData.is_liked ? "DELETE" : "POST";
 
         const response = await fetch(
-            `http://localhost:5000/api/tweets/${tweetId}/like`,
+            `/api/tweets/${tweetId}/like`,
             {
                 method: method,
                 headers: {
@@ -312,7 +312,7 @@ async function toggleLike(tweetId) {
 async function checkLikeStatus(tweetId, likeBtn) {
     try {
         const response = await fetch(
-            `http://localhost:5000/api/tweets/${tweetId}/like-status`,
+            `/api/tweets/${tweetId}/like-status`,
             {
                 headers: {
                     "Authorization": `Bearer ${token}`
@@ -339,7 +339,7 @@ async function addComment(tweetId, content) {
 
     try {
         const response = await fetch(
-            `http://localhost:5000/api/tweets/${tweetId}/comments`,
+            `/api/tweets/${tweetId}/comments`,
             {
                 method: "POST",
                 headers: {
@@ -373,7 +373,7 @@ async function addComment(tweetId, content) {
 async function fetchComments(tweetId, commentsContainer) {
     try {
         const response = await fetch(
-            `http://localhost:5000/api/tweets/${tweetId}/comments`
+            `/api/tweets/${tweetId}/comments`
         );
 
         const data = await response.json();
@@ -426,7 +426,7 @@ async function deleteComment(commentId, tweetId) {
 
     try {
         const response = await fetch(
-            `http://localhost:5000/api/comments/${commentId}`,
+            `/api/comments/${commentId}`,
             {
                 method: "DELETE",
                 headers: {
