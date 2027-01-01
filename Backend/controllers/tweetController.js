@@ -95,7 +95,7 @@ const getAllTweets = async (req, res) => {
                 u.username,
                 t.created_at,
                 t.updated_at
-            ORDER BY t.created_at DESC
+            ORDER BY likes_count DESC, t.created_at DESC
         `);
 
         return res.status(200).json({
