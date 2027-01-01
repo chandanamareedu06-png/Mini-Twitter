@@ -13,20 +13,27 @@ if (!token || !userId) {
 async function fetchProfile() {
     try {
         const response = await fetch(
-            `http://localhost:5000/api/users/${userId}`
+            `/api/users/${userId}`
         );
 
         const data = await response.json();
 
         if (response.ok) {
             const user = data.data;
+             profileDetails.innerHTML = "";
 
-            profileDetails.innerHTML = `
-                <h2>${user.username}</h2>
-                <p>Email: ${user.email}</p>
-                <p>Total Tweets: ${user.total_tweets}</p>
-                <p>Total Likes: ${user.total_likes}</p>
-            `;
+            const name = document.createElement("h2");
+            name.textContent = user.username;
+            profileDetails.appendChild(name);
+
+            [
+                `Total Tweets: ${user.total_tweets}`,
+                `Total Likes: ${user.total_likes}`
+            ].forEach(text => {
+                const line = document.createElement("p");
+                line.textContent = text;
+                profileDetails.appendChild(line);
+            });
         } else {
             profileDetails.textContent =
                 data.message || "Unable to load profile";
@@ -42,7 +49,7 @@ async function fetchProfile() {
 async function fetchMyTweets() {
     try {
         const response = await fetch(
-            `http://localhost:5000/api/users/${userId}/tweets`
+            `/api/users/${userId}/tweets`
         );
 
         const data = await response.json();
