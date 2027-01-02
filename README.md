@@ -1,3 +1,7 @@
+**Live demo:**   https://mini-twitter-ksln.onrender.com/index.html
+
+Registration requires a college email. The first load may take about a minute.
+
 # Mini Twitter – Full Stack Application
 
 ## Project Overview
