@@ -18,6 +18,9 @@ The application provides a user profile where users can view their personal info
 - View Personal Tweets
 - Ownership-based Authorization
 - Responsive User Interface
+- Campus mode: registration limited to college email addresses
+- Placement experience posts with company search
+- Home feed ranked by most likes
 
 ## Technologies Used
 
@@ -36,6 +39,12 @@ Base URL: `http://localhost:5000`
 | GET | `/api/users` | Get all users |
 | GET | `/api/users/:id` | Get user profile |
 | GET | `/api/users/:id/tweets` | Get tweets of a user |
+### Placement APIs (login required)
+
+| Method | Endpoint          | Description                  |
+| ------ | ----------------- | ---------------------------- |
+| GET    | `/api/placements` | List or search experiences   |
+| POST   | `/api/placements` | Share a placement experience |
 
 ### Tweet APIs
 
